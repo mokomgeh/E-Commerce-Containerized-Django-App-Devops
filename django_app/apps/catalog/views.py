@@ -9,6 +9,8 @@ recommendation engine has real behavioral data to work with.
 from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, render
 
+from apps.analytics.services import track_product_view, track_search
+
 from .models import Department, Product, Category
 from .filters import ProductFilter
 
@@ -51,6 +53,11 @@ def _render_filtered_listing(request, base_queryset, extra_context, template, tr
     product_filter = ProductFilter(request.GET, queryset=base_queryset)
     filtered_qs = product_filter.qs
 
+    if track_query:
+        query_text = request.GET.get("q", "").strip()
+        if query_text:
+            track_search(request, query_text, filtered_qs.count())
+
     paginator = Paginator(filtered_qs, 12)
     page_obj = paginator.get_page(request.GET.get("page"))
 
@@ -67,6 +74,9 @@ def product_detail(request, slug):
         Product.objects.select_related("department", "category").prefetch_related("images", "specifications"),
         slug=slug, is_active=True,
     )
+
+    # Analytics: log this view.
+    track_product_view(request, product, source=request.GET.get("source", "direct"))
 
     context = {
         "product": product,

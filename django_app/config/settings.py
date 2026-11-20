@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     'apps.coupons',
     'apps.orders',
     'apps.payments',
+    'apps.analytics',
 ]
 
 MIDDLEWARE = [
@@ -57,6 +58,8 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    # First-party: lightweight per-request analytics session tracking.
+    'apps.analytics.middleware.SessionTrackingMiddleware',
 ]
 
 ROOT_URLCONF = 'config.urls'
@@ -116,6 +119,23 @@ AUTH_PASSWORD_VALIDATORS = [
         'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
     },
 ]
+
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "catalog:home"
+LOGOUT_REDIRECT_URL = "catalog:home"
+
+# ---------------------------------------------------------------------------
+# Sessions -- the backbone of the cart & analytics tracking
+# ---------------------------------------------------------------------------
+# "signed_cookies" is fastest and needs no DB table, but caps session size
+# and can't be revoked server-side. "db" is the safer default for a real
+# cart (server-side, revocable, unlimited size) -- switch to "cache" with a
+# shared Redis backend once you're running multiple app instances behind
+# the load balancer described in docs/DEPLOYMENT.md, so any node can read
+# any visitor's session even without sticky sessions.
+SESSION_ENGINE = 'django.contrib.sessions.backends.db'
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 14  # 2 weeks
+SESSION_SAVE_EVERY_REQUEST = False
 
 
 # Internationalization
