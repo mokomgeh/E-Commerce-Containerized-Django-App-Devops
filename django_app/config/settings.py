@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     'apps.orders',
     'apps.payments',
     'apps.analytics',
+    'apps.recommendations',
 ]
 
 MIDDLEWARE = [
@@ -174,14 +175,11 @@ STRIPE_PUBLISHABLE_KEY = 'INSERT YOUR OWN'
 STRIPE_WEBHOOK_SECRET = 'INSERT YOUR OWN'
 
 
+
 # ---------------------------------------------------------------------------
 # Email (console backend for dev -- order confirmations print to the
 # terminal instead of actually sending, until SMTP vars are configured)
 # ---------------------------------------------------------------------------
-EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
-DEFAULT_FROM_EMAIL = 'INSERT YOUR OWN'
-
-# Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
 MAILERS = {
@@ -189,3 +187,5 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+DEFAULT_FROM_EMAIL = 'INSERT YOUR OWN'

@@ -10,6 +10,9 @@ from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, render
 
 from apps.analytics.services import track_product_view, track_search
+from apps.recommendations.engine import (frequently_bought_together,
+                                          recently_viewed, related_products,
+                                          trending_products)
 
 from .models import Department, Product, Category
 from .filters import ProductFilter
@@ -19,6 +22,7 @@ def home(request):
     context = {
         "departments": Department.objects.filter(is_active=True),
         "featured_products": Product.objects.active().filter(is_featured=True)[:8],
+        "trending_products": trending_products(limit=8),
     }
     return render(request, "catalog/home.html", context)
 
@@ -69,6 +73,7 @@ def _render_filtered_listing(request, base_queryset, extra_context, template, tr
     }
     return render(request, template, context)
 
+
 def product_detail(request, slug):
     product = get_object_or_404(
         Product.objects.select_related("department", "category").prefetch_related("images", "specifications"),
@@ -80,5 +85,8 @@ def product_detail(request, slug):
 
     context = {
         "product": product,
+        "related_products": related_products(product),
+        "frequently_bought_together": frequently_bought_together(product),
+        "recently_viewed": recently_viewed(request, exclude_product=product)
     }
     return render(request, "catalog/product_detail.html", context)
